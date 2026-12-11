@@ -31,9 +31,10 @@ PAGE = """<h1>Список задач</h1>
   <button>Добавить</button> 
 </form> 
 <ul> 
-{% for t in tasks %} 
-  <li>{{ t.title }} <a href="/delete/{{ t.id }}">[x]</a></li> 
-{% endfor %} 
+{% for t in tasks %}
+  <li>{{ "[v] " if t.done else "" }}{{ t.title }} <a href="/done/{{ t.id }}">[выполнено]</a> <a href="/delete/{{ t.id }}">[x]</a></li>
+{% endfor %}
+ 
 </ul>""" 
 
 @app.route("/") 
@@ -42,7 +43,7 @@ def index():
     conn = get_conn() 
     with conn: 
         with conn.cursor() as cur: 
-            cur.execute("SELECT id, title FROM tasks ORDER BY id") 
+            cur.execute("SELECT id, title, done FROM tasks ORDER BY id") 
             tasks = cur.fetchall() 
     return render_template_string(PAGE, tasks=tasks) 
 
@@ -56,6 +57,16 @@ def add():
                 cur.execute( 
                     "INSERT INTO tasks (title) VALUES (%s)", (title,)) 
     return "/"
+
+@app.route("/done/<int:task_id>", methods=["GET"])
+def done(task_id):
+    conn = get_conn()
+    with conn:
+        with conn.cursor() as cur:
+            cur.execute("UPDATE tasks SET done = 1 WHERE id = %s", (task_id,))
+        conn.commit()
+    return "/"
+
 
 @app.route("/delete/<int:task_id>", methods=["GET"]) 
 def delete(task_id): 
