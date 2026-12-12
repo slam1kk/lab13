@@ -23,7 +23,8 @@ def init_db():
         with conn.cursor() as cur: 
             cur.execute("""CREATE TABLE IF NOT EXISTS tasks ( 
                 id INT AUTO_INCREMENT PRIMARY KEY, 
-                title VARCHAR(255) NOT NULL)""")  
+                title VARCHAR(255) NOT NULL,
+                done TINYINT NOT NULL DEFAULT 0)""")  
 
 PAGE = """<h1>Список задач</h1> 
 <form method="post" action="/add"> 
